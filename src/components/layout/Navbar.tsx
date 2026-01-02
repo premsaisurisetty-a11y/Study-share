@@ -1,13 +1,22 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import { BookOpen, Upload, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { BookOpen, Upload, LayoutDashboard, LogOut, Menu, X, Sun, Moon, Linkedin } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export function Navbar() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
+
+  useEffect(() => {
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDark]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -15,13 +24,26 @@ export function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-xl">
-            <BookOpen className="h-6 w-6 text-primary" />
-            <span>StudyShare</span>
-          </Link>
+    <>
+      {/* Top Credit Bar */}
+      <div className="bg-primary text-primary-foreground text-center text-sm py-1.5">
+        Made by Jithin Reddy
+        <a 
+          href="https://www.linkedin.com/in/jithinreddygurrala/" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="inline-flex items-center ml-2 hover:opacity-80 transition-opacity"
+        >
+          <Linkedin className="h-4 w-4" />
+        </a>
+      </div>
+      <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto px-4">
+          <div className="flex h-16 items-center justify-between">
+            <Link to="/" className="flex items-center gap-2 font-semibold text-xl">
+              <BookOpen className="h-6 w-6 text-primary" />
+              <span>StudyShare</span>
+            </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
@@ -53,6 +75,14 @@ export function Navbar() {
 
           {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setIsDark(!isDark)}
+              className="h-9 w-9"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </Button>
             {user ? (
               <Button variant="outline" size="sm" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4 mr-2" />
@@ -125,7 +155,8 @@ export function Navbar() {
             </div>
           </div>
         )}
-      </div>
-    </nav>
+        </div>
+      </nav>
+    </>
   );
 }
