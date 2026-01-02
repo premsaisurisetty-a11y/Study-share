@@ -1,0 +1,302 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Navbar } from '@/components/layout/Navbar';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
+import { Upload as UploadIcon, Loader2, FileText, Lock, Globe } from 'lucide-react';
+
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ALLOWED_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+];
+
+export default function Upload() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const [file, setFile] = useState<File | null>(null);
+  const [fileName, setFileName] = useState('');
+  const [subject, setSubject] = useState('');
+  const [topic, setTopic] = useState('');
+  const [semester, setSemester] = useState('');
+  const [description, setDescription] = useState('');
+  const [visibility, setVisibility] = useState<'public' | 'private'>('public');
+  const [uploading, setUploading] = useState(false);
+
+  if (!user) {
+    navigate('/auth');
+    return null;
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (!selectedFile) return;
+
+    if (selectedFile.size > MAX_FILE_SIZE) {
+      toast({
+        title: 'File too large',
+        description: 'Maximum file size is 5MB',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    if (!ALLOWED_TYPES.includes(selectedFile.type)) {
+      toast({
+        title: 'Invalid file type',
+        description: 'Only PDF, DOC, DOCX, PPT, and PPTX files are allowed',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setFile(selectedFile);
+    if (!fileName) {
+      setFileName(selectedFile.name.replace(/\.[^/.]+$/, ''));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!file || !fileName || !subject || !topic || !semester) {
+      toast({
+        title: 'Missing fields',
+        description: 'Please fill in all required fields',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setUploading(true);
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileId = crypto.randomUUID();
+      const filePath = `${user.id}/${fileId}.${fileExt}`;
+
+      // Upload file to storage
+      const { error: uploadError } = await supabase.storage
+        .from('study-files')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      // Create file record in database
+      const shareLink = visibility === 'private' ? crypto.randomUUID() : null;
+      
+      const { error: dbError } = await supabase
+        .from('study_files')
+        .insert({
+          user_id: user.id,
+          file_name: fileName,
+          original_file_name: file.name,
+          file_path: filePath,
+          file_size: file.size,
+          file_type: file.type,
+          subject,
+          topic,
+          semester,
+          description: description || null,
+          is_public: visibility === 'public',
+          share_link: shareLink
+        });
+
+      if (dbError) throw dbError;
+
+      toast({
+        title: 'Upload successful!',
+        description: 'Your file has been uploaded and is now available.'
+      });
+
+      navigate('/dashboard');
+    } catch (error: any) {
+      toast({
+        title: 'Upload failed',
+        description: error.message || 'Something went wrong. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      
+      <div className="container mx-auto px-4 py-8 max-w-2xl">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <UploadIcon className="h-6 w-6 text-primary" />
+              Upload Study Material
+            </CardTitle>
+            <CardDescription>
+              Share your notes with the community. Maximum file size is 5MB.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* File Upload */}
+              <div className="space-y-2">
+                <Label htmlFor="file">File *</Label>
+                <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors">
+                  <input
+                    id="file"
+                    type="file"
+                    accept=".pdf,.doc,.docx,.ppt,.pptx"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                  <label htmlFor="file" className="cursor-pointer">
+                    {file ? (
+                      <div className="flex items-center justify-center gap-3">
+                        <FileText className="h-10 w-10 text-primary" />
+                        <div className="text-left">
+                          <p className="font-medium">{file.name}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {(file.size / (1024 * 1024)).toFixed(2)} MB
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <UploadIcon className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
+                        <p className="text-muted-foreground">
+                          Click to upload or drag and drop
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          PDF, DOC, DOCX, PPT, PPTX (max 5MB)
+                        </p>
+                      </div>
+                    )}
+                  </label>
+                </div>
+              </div>
+
+              {/* File Name */}
+              <div className="space-y-2">
+                <Label htmlFor="fileName">File Name *</Label>
+                <Input
+                  id="fileName"
+                  placeholder="e.g. Calculus Chapter 1 Notes"
+                  value={fileName}
+                  onChange={(e) => setFileName(e.target.value)}
+                  maxLength={100}
+                />
+              </div>
+
+              {/* Subject and Topic */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="subject">Subject *</Label>
+                  <Input
+                    id="subject"
+                    placeholder="e.g. Mathematics"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    maxLength={50}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="topic">Topic *</Label>
+                  <Input
+                    id="topic"
+                    placeholder="e.g. Differential Calculus"
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value)}
+                    maxLength={100}
+                  />
+                </div>
+              </div>
+
+              {/* Semester */}
+              <div className="space-y-2">
+                <Label htmlFor="semester">Semester/Class *</Label>
+                <Input
+                  id="semester"
+                  placeholder="e.g. Semester 1 or Class 12"
+                  value={semester}
+                  onChange={(e) => setSemester(e.target.value)}
+                  maxLength={50}
+                />
+              </div>
+
+              {/* Description */}
+              <div className="space-y-2">
+                <Label htmlFor="description">Description (Optional)</Label>
+                <Textarea
+                  id="description"
+                  placeholder="Brief description of the content..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                />
+              </div>
+
+              {/* Visibility */}
+              <div className="space-y-3">
+                <Label>Visibility *</Label>
+                <RadioGroup value={visibility} onValueChange={(v) => setVisibility(v as 'public' | 'private')}>
+                  <div className="flex items-start gap-3 p-4 border border-border rounded-lg">
+                    <RadioGroupItem value="public" id="public" className="mt-1" />
+                    <label htmlFor="public" className="cursor-pointer flex-1">
+                      <div className="flex items-center gap-2 font-medium">
+                        <Globe className="h-4 w-4 text-primary" />
+                        Public
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Anyone can search and download this file
+                      </p>
+                    </label>
+                  </div>
+                  <div className="flex items-start gap-3 p-4 border border-border rounded-lg">
+                    <RadioGroupItem value="private" id="private" className="mt-1" />
+                    <label htmlFor="private" className="cursor-pointer flex-1">
+                      <div className="flex items-center gap-2 font-medium">
+                        <Lock className="h-4 w-4 text-muted-foreground" />
+                        Private
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Only accessible via a shareable link
+                      </p>
+                    </label>
+                  </div>
+                </RadioGroup>
+              </div>
+
+              <Button type="submit" className="w-full" size="lg" disabled={uploading}>
+                {uploading ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <UploadIcon className="mr-2 h-5 w-5" />
+                    Upload File
+                  </>
+                )}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
