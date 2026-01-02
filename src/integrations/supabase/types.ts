@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       file_ratings: {
         Row: {
           created_at: string
@@ -87,6 +108,7 @@ export type Database = {
           course: string | null
           created_at: string
           id: string
+          is_banned: boolean
           updated_at: string
           user_id: string
           username: string
@@ -96,6 +118,7 @@ export type Database = {
           course?: string | null
           created_at?: string
           id?: string
+          is_banned?: boolean
           updated_at?: string
           user_id: string
           username: string
@@ -105,6 +128,7 @@ export type Database = {
           course?: string | null
           created_at?: string
           id?: string
+          is_banned?: boolean
           updated_at?: string
           user_id?: string
           username?: string
@@ -178,6 +202,7 @@ export type Database = {
         Args: { file_id: string }
         Returns: undefined
       }
+      is_admin_session_valid: { Args: { p_user_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
