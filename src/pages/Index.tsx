@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { StudyFile } from '@/lib/types';
-import { BookOpen, Upload, Users, Star, ArrowRight, TrendingUp } from 'lucide-react';
+import { BookOpen, Upload, Users, Star, ArrowRight, TrendingUp, Linkedin } from 'lucide-react';
 import heroBg from '@/assets/hero-bg.jpg';
 
 export default function Index() {
@@ -187,7 +187,18 @@ export default function Index() {
       {/* Footer */}
       <footer className="py-8 border-t border-border">
         <div className="container mx-auto px-4 text-center text-muted-foreground">
-          <p>© 2026 StudyShare. Built with ❤️ for students.</p>
+          <p className="mb-2">© 2026 StudyShare. Built with ❤️ for students.</p>
+          <p className="flex items-center justify-center gap-2">
+            Made by Jithin Reddy
+            <a 
+              href="https://www.linkedin.com/in/jithinreddygurrala/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center text-primary hover:text-primary/80 transition-colors"
+            >
+              <Linkedin className="h-5 w-5" />
+            </a>
+          </p>
         </div>
       </footer>
     </div>
