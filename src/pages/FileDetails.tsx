@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { StarRating } from '@/components/files/StarRating';
 import { useAuth } from '@/hooks/useAuth';
@@ -20,6 +20,8 @@ import {
 
 export default function FileDetails() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const shareToken = searchParams.get('share');
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -28,24 +30,42 @@ export default function FileDetails() {
   const [reportReason, setReportReason] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
 
-  const { data: file, isLoading } = useQuery({
-    queryKey: ['file', id],
+  const { data: file, isLoading, error } = useQuery({
+    queryKey: ['file', id, shareToken],
     queryFn: async () => {
       if (!id) throw new Error('No file ID');
 
+      // First try to get the file
       const { data, error } = await supabase
         .from('study_files')
-        .select(`*, profiles (username)`)
+        .select(`*`)
         .eq('id', id)
         .maybeSingle();
 
       if (error) throw error;
       if (!data) throw new Error('File not found');
 
-      const { data: ratingData } = await supabase
-        .rpc('get_file_average_rating', { p_file_id: data.id });
+      // Check access: public files are always accessible
+      // Private files need either owner access or valid share_link
+      if (!data.is_public) {
+        const isOwner = user && data.user_id === user.id;
+        const hasValidShareLink = shareToken && data.share_link === shareToken;
+        
+        if (!isOwner && !hasValidShareLink) {
+          throw new Error('Access denied');
+        }
+      }
 
-      return { ...data, average_rating: ratingData || 0 } as StudyFile;
+      const [{ data: ratingData }, { data: profileData }] = await Promise.all([
+        supabase.rpc('get_file_average_rating', { p_file_id: data.id }),
+        supabase.from('profiles').select('username').eq('user_id', data.user_id).maybeSingle()
+      ]);
+
+      return { 
+        ...data, 
+        average_rating: ratingData || 0,
+        profiles: profileData
+      } as StudyFile;
     }
   });
 
@@ -153,14 +173,19 @@ export default function FileDetails() {
     );
   }
 
-  if (!file) {
+  if (!file || error) {
+    const isAccessDenied = error?.message === 'Access denied';
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
         <div className="container mx-auto px-4 py-20 text-center">
-          <h1 className="text-2xl font-bold mb-4">File not found</h1>
+          <h1 className="text-2xl font-bold mb-4">
+            {isAccessDenied ? 'Access Denied' : 'File not found'}
+          </h1>
           <p className="text-muted-foreground mb-6">
-            This file may have been deleted or the link is invalid.
+            {isAccessDenied 
+              ? 'This is a private file. You need a valid share link to access it.'
+              : 'This file may have been deleted or the link is invalid.'}
           </p>
           <Button asChild>
             <Link to="/browse">Browse Files</Link>
