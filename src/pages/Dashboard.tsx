@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { 
   Upload, Download, Star, FileText, Trash2, Copy, 
-  ExternalLink, Loader2, Plus, Eye, Lock, Globe 
+  ExternalLink, Loader2, Plus, Eye, Lock, Globe, Shield 
 } from 'lucide-react';
 
 export default function Dashboard() {
@@ -28,6 +28,20 @@ export default function Dashboard() {
     navigate('/auth');
     return null;
   }
+
+  // Fetch user profile
+  const { data: profile } = useQuery({
+    queryKey: ['profile', user.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('username')
+        .eq('user_id', user.id)
+        .single();
+      if (error) throw error;
+      return data;
+    }
+  });
 
   const { data: files = [], isLoading } = useQuery({
     queryKey: ['user-files', user.id],
@@ -104,15 +118,25 @@ export default function Dashboard() {
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold mb-2">My Dashboard</h1>
+            <h1 className="text-3xl font-bold mb-2">
+              Hello, {profile?.username || 'User'}!
+            </h1>
             <p className="text-muted-foreground">Manage your uploaded study materials</p>
           </div>
-          <Button asChild>
-            <Link to="/upload">
-              <Plus className="h-4 w-4 mr-2" />
-              Upload New
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/admin">
+                <Shield className="h-4 w-4 mr-2" />
+                Admin
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/upload">
+                <Plus className="h-4 w-4 mr-2" />
+                Upload New
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {/* Stats Cards */}
