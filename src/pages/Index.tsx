@@ -19,22 +19,28 @@ export default function Index() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('study_files')
-        .select(`*, profiles (username)`)
+        .select(`*`)
         .eq('is_public', true)
         .order('download_count', { ascending: false })
         .limit(6);
 
       if (error) throw error;
 
-      const filesWithRatings = await Promise.all(
+      const filesWithDetails = await Promise.all(
         (data || []).map(async (file) => {
-          const { data: ratingData } = await supabase
-            .rpc('get_file_average_rating', { p_file_id: file.id });
-          return { ...file, average_rating: ratingData || 0 } as StudyFile;
+          const [{ data: ratingData }, { data: profileData }] = await Promise.all([
+            supabase.rpc('get_file_average_rating', { p_file_id: file.id }),
+            supabase.from('profiles').select('username').eq('user_id', file.user_id).maybeSingle()
+          ]);
+          return { 
+            ...file, 
+            average_rating: ratingData || 0,
+            profiles: profileData
+          } as StudyFile;
         })
       );
 
-      return filesWithRatings;
+      return filesWithDetails;
     }
   });
 
