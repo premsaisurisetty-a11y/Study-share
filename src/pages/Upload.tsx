@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { useAuth } from '@/hooks/useAuth';
@@ -11,7 +11,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Upload as UploadIcon, Loader2, FileText, Lock, Globe } from 'lucide-react';
-
+import { validateFileName } from '@/lib/profanity-filter';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_TYPES = [
@@ -21,6 +21,12 @@ const ALLOWED_TYPES = [
   'application/vnd.ms-powerpoint',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 ];
+
+interface UserProfile {
+  branch: string | null;
+  year_of_study: string | null;
+  onboarding_completed: boolean;
+}
 
 export default function Upload() {
   const { user } = useAuth();
@@ -35,9 +41,35 @@ export default function Upload() {
   const [description, setDescription] = useState('');
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [uploading, setUploading] = useState(false);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+    
+    // Fetch user profile for auto-fill
+    const fetchProfile = async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('branch, year_of_study, onboarding_completed')
+        .eq('user_id', user.id)
+        .single();
+      
+      if (data) {
+        setUserProfile(data);
+        // Redirect to onboarding if not completed
+        if (!data.onboarding_completed) {
+          navigate('/onboarding');
+        }
+      }
+    };
+    
+    fetchProfile();
+  }, [user, navigate]);
 
   if (!user) {
-    navigate('/auth');
     return null;
   }
 
@@ -81,6 +113,39 @@ export default function Upload() {
       return;
     }
 
+    // Validate file name for inappropriate content
+    const fileNameValidation = validateFileName(fileName);
+    if (!fileNameValidation.valid) {
+      toast({
+        title: 'Invalid file name',
+        description: fileNameValidation.message,
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    // Validate subject for inappropriate content
+    const subjectValidation = validateFileName(subject);
+    if (!subjectValidation.valid) {
+      toast({
+        title: 'Invalid subject',
+        description: 'Subject contains inappropriate content',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    // Validate topic for inappropriate content
+    const topicValidation = validateFileName(topic);
+    if (!topicValidation.valid) {
+      toast({
+        title: 'Invalid topic',
+        description: 'Topic contains inappropriate content',
+        variant: 'destructive'
+      });
+      return;
+    }
+
     setUploading(true);
 
     try {
@@ -95,7 +160,7 @@ export default function Upload() {
 
       if (uploadError) throw uploadError;
 
-      // Create file record in database
+      // Create file record in database with auto-filled branch and year
       const shareLink = visibility === 'private' ? crypto.randomUUID() : null;
       
       const { error: dbError } = await supabase
@@ -112,7 +177,9 @@ export default function Upload() {
           semester,
           description: description || null,
           is_public: visibility === 'public',
-          share_link: shareLink
+          share_link: shareLink,
+          branch: userProfile?.branch || null,
+          year_of_study: userProfile?.year_of_study || null
         });
 
       if (dbError) throw dbError;
@@ -147,6 +214,11 @@ export default function Upload() {
             </CardTitle>
             <CardDescription>
               Share your notes with the community. Maximum file size is 5MB.
+              {userProfile?.branch && (
+                <span className="block mt-1 text-primary">
+                  Auto-tagged: {userProfile.branch} • {userProfile.year_of_study}
+                </span>
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -11,6 +11,7 @@ import Upload from "./pages/Upload";
 import Dashboard from "./pages/Dashboard";
 import FileDetails from "./pages/FileDetails";
 import Admin from "./pages/Admin";
+import Onboarding from "./pages/Onboarding";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/file/:id" element={<FileDetails />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/onboarding" element={<Onboarding />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

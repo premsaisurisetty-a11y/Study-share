@@ -56,7 +56,7 @@ export default function Admin() {
   // Edit dialog state
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingFile, setEditingFile] = useState<FileWithProfile | null>(null);
-  const [editForm, setEditForm] = useState({ file_name: '', topic: '', description: '' });
+  const [editForm, setEditForm] = useState({ file_name: '', subject: '', topic: '', description: '' });
   
   // Delete confirmation
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -183,6 +183,7 @@ export default function Admin() {
     setEditingFile(file);
     setEditForm({
       file_name: file.file_name,
+      subject: file.subject,
       topic: file.topic,
       description: file.description || ''
     });
@@ -196,6 +197,7 @@ export default function Admin() {
       .from('study_files')
       .update({
         file_name: editForm.file_name,
+        subject: editForm.subject,
         topic: editForm.topic,
         description: editForm.description || null
       })
@@ -494,6 +496,13 @@ export default function Admin() {
                 <Input
                   value={editForm.file_name}
                   onChange={(e) => setEditForm({ ...editForm, file_name: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium">Subject</label>
+                <Input
+                  value={editForm.subject}
+                  onChange={(e) => setEditForm({ ...editForm, subject: e.target.value })}
                 />
               </div>
               <div>

@@ -4,6 +4,11 @@ export interface Profile {
   username: string;
   college: string | null;
   course: string | null;
+  year_of_study: string | null;
+  admission_number: string | null;
+  branch: string | null;
+  onboarding_completed: boolean;
+  is_banned: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -23,9 +28,11 @@ export interface StudyFile {
   is_public: boolean;
   share_link: string | null;
   download_count: number;
+  branch: string | null;
+  year_of_study: string | null;
   created_at: string;
   updated_at: string;
-  profiles?: Profile;
+  profiles?: Pick<Profile, 'username'>;
   average_rating?: number;
 }
 
