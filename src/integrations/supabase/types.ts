@@ -104,39 +104,52 @@ export type Database = {
       }
       profiles: {
         Row: {
+          admission_number: string | null
+          branch: string | null
           college: string | null
           course: string | null
           created_at: string
           id: string
           is_banned: boolean
+          onboarding_completed: boolean
           updated_at: string
           user_id: string
           username: string
+          year_of_study: string | null
         }
         Insert: {
+          admission_number?: string | null
+          branch?: string | null
           college?: string | null
           course?: string | null
           created_at?: string
           id?: string
           is_banned?: boolean
+          onboarding_completed?: boolean
           updated_at?: string
           user_id: string
           username: string
+          year_of_study?: string | null
         }
         Update: {
+          admission_number?: string | null
+          branch?: string | null
           college?: string | null
           course?: string | null
           created_at?: string
           id?: string
           is_banned?: boolean
+          onboarding_completed?: boolean
           updated_at?: string
           user_id?: string
           username?: string
+          year_of_study?: string | null
         }
         Relationships: []
       }
       study_files: {
         Row: {
+          branch: string | null
           created_at: string
           description: string | null
           download_count: number
@@ -153,8 +166,10 @@ export type Database = {
           topic: string
           updated_at: string
           user_id: string
+          year_of_study: string | null
         }
         Insert: {
+          branch?: string | null
           created_at?: string
           description?: string | null
           download_count?: number
@@ -171,8 +186,10 @@ export type Database = {
           topic: string
           updated_at?: string
           user_id: string
+          year_of_study?: string | null
         }
         Update: {
+          branch?: string | null
           created_at?: string
           description?: string | null
           download_count?: number
@@ -189,6 +206,7 @@ export type Database = {
           topic?: string
           updated_at?: string
           user_id?: string
+          year_of_study?: string | null
         }
         Relationships: []
       }
