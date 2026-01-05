@@ -13,6 +13,7 @@ import FileDetails from "./pages/FileDetails";
 import Admin from "./pages/Admin";
 import Onboarding from "./pages/Onboarding";
 import NotFound from "./pages/NotFound";
+import StudyAssistant from "./components/ai/StudyAssistant";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const App = () => (
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <StudyAssistant />
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
