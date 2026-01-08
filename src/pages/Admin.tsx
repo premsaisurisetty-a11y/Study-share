@@ -10,7 +10,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { Navbar } from '@/components/layout/Navbar';
-import { Shield, Trash2, Edit, Ban, Check, X, LogOut } from 'lucide-react';
+import { ReportsTab } from '@/components/admin/ReportsTab';
+import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star } from 'lucide-react';
 
 const ADMIN_CODE = '2@Kluklh';
 
@@ -51,7 +52,8 @@ export default function Admin() {
   const [files, setFiles] = useState<FileWithProfile[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [ratings, setRatings] = useState<FileRating[]>([]);
-  const [activeTab, setActiveTab] = useState<'files' | 'users' | 'ratings'>('files');
+  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings'>('reports');
+  const [reportCount, setReportCount] = useState(0);
   
   // Edit dialog state
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -77,6 +79,7 @@ export default function Admin() {
   useEffect(() => {
     if (isAdmin) {
       fetchData();
+      fetchReportCount();
     }
   }, [isAdmin, activeTab]);
 
@@ -88,16 +91,23 @@ export default function Admin() {
       .select('*')
       .eq('user_id', user.id)
       .gt('expires_at', new Date().toISOString())
-      .single();
+      .maybeSingle();
     
     if (data) {
       setIsAdmin(true);
     }
   };
 
+  const fetchReportCount = async () => {
+    const { count } = await supabase
+      .from('file_reports')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'pending');
+    setReportCount(count || 0);
+  };
+
   const handleCodeSubmit = async () => {
     if (codeInput === ADMIN_CODE && user) {
-      // Create admin session
       const { error } = await supabase.from('admin_sessions').insert({
         user_id: user.id
       });
@@ -131,7 +141,6 @@ export default function Admin() {
         .order('created_at', { ascending: false });
       
       if (filesData) {
-        // Fetch usernames
         const userIds = [...new Set(filesData.map(f => f.user_id))];
         const { data: profiles } = await supabase
           .from('profiles')
@@ -158,7 +167,6 @@ export default function Admin() {
         .limit(100);
       
       if (ratingsData) {
-        // Fetch file names and usernames
         const fileIds = [...new Set(ratingsData.map(r => r.file_id))];
         const userIds = [...new Set(ratingsData.map(r => r.user_id))];
         
@@ -226,7 +234,6 @@ export default function Admin() {
     if (!deletingItem) return;
     
     if (deletingItem.type === 'file') {
-      // Get file path first
       const { data: fileData } = await supabase
         .from('study_files')
         .select('file_path')
@@ -330,26 +337,45 @@ export default function Admin() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-2 mb-6 flex-wrap">
+          <Button 
+            variant={activeTab === 'reports' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('reports')}
+            className="relative"
+          >
+            <AlertTriangle className="h-4 w-4 mr-2" />
+            Reports
+            {reportCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-medium text-destructive-foreground">
+                {reportCount}
+              </span>
+            )}
+          </Button>
           <Button 
             variant={activeTab === 'files' ? 'default' : 'outline'}
             onClick={() => setActiveTab('files')}
           >
+            <FileText className="h-4 w-4 mr-2" />
             Files
           </Button>
           <Button 
             variant={activeTab === 'users' ? 'default' : 'outline'}
             onClick={() => setActiveTab('users')}
           >
+            <Users className="h-4 w-4 mr-2" />
             Users
           </Button>
           <Button 
             variant={activeTab === 'ratings' ? 'default' : 'outline'}
             onClick={() => setActiveTab('ratings')}
           >
+            <Star className="h-4 w-4 mr-2" />
             Ratings
           </Button>
         </div>
+
+        {/* Reports Tab */}
+        {activeTab === 'reports' && <ReportsTab />}
 
         {/* Files Tab */}
         {activeTab === 'files' && (
