@@ -134,6 +134,17 @@ export default function FileDetails() {
   const handleDownload = async () => {
     if (!file) return;
 
+    // Require authentication to download
+    if (!user) {
+      toast({
+        title: 'Sign in required',
+        description: 'Please create an account or sign in to download files.',
+        variant: 'destructive'
+      });
+      navigate('/auth?mode=signup');
+      return;
+    }
+
     try {
       // Increment download count
       await supabase.rpc('increment_download_count', { file_id: file.id });
@@ -284,7 +295,7 @@ export default function FileDetails() {
 
                 <Button className="w-full" size="lg" onClick={handleDownload}>
                   <Download className="mr-2 h-5 w-5" />
-                  Download
+                  {user ? 'Download' : 'Sign in to Download'}
                 </Button>
 
                 {user && (
