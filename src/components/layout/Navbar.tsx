@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { BookOpen, Upload, LayoutDashboard, LogOut, Menu, X, Sun, Moon, Linkedin } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { NotificationButton } from '@/components/notifications/NotificationButton';
 
 export function Navbar() {
   const { user, signOut } = useAuth();
@@ -74,7 +75,8 @@ export function Navbar() {
           </div>
 
           {/* Desktop Auth Buttons */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-2">
+            <NotificationButton />
             <Button 
               variant="ghost" 
               size="icon" 
