@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { StarRating } from '@/components/files/StarRating';
+import { BookmarkButton } from '@/components/files/BookmarkButton';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -297,6 +298,8 @@ export default function FileDetails() {
                   <Download className="mr-2 h-5 w-5" />
                   {user ? 'Download' : 'Sign in to Download'}
                 </Button>
+
+                <BookmarkButton fileId={file.id} className="w-full" />
 
                 {user && (
                   <Dialog open={reportOpen} onOpenChange={setReportOpen}>

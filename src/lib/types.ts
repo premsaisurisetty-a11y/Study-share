@@ -53,10 +53,26 @@ export interface FileReport {
   created_at: string;
 }
 
-export type SortOption = 'recent' | 'downloads';
+export type SortOption = 'recent' | 'downloads' | 'rating';
 
 export interface FilterOptions {
   subject?: string;
   semester?: string;
   search?: string;
+  branch?: string;
+  year_of_study?: string;
+}
+
+export interface Bookmark {
+  id: string;
+  user_id: string;
+  file_id: string;
+  created_at: string;
+}
+
+export interface FileReportWithDetails extends FileReport {
+  file_name?: string;
+  reporter_username?: string;
+  uploader_id?: string;
+  uploader_username?: string;
 }
