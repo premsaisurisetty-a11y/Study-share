@@ -35,6 +35,33 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_warnings: {
+        Row: {
+          admin_id: string
+          created_at: string
+          id: string
+          is_seen: boolean
+          message: string
+          user_id: string
+        }
+        Insert: {
+          admin_id: string
+          created_at?: string
+          id?: string
+          is_seen?: boolean
+          message: string
+          user_id: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          id?: string
+          is_seen?: boolean
+          message?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bookmarks: {
         Row: {
           created_at: string
@@ -57,6 +84,41 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "bookmarks_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "study_files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      file_feedback: {
+        Row: {
+          created_at: string
+          feedback_type: string
+          file_id: string
+          id: string
+          message: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          feedback_type?: string
+          file_id: string
+          id?: string
+          message: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          feedback_type?: string
+          file_id?: string
+          id?: string
+          message?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "file_feedback_file_id_fkey"
             columns: ["file_id"]
             isOneToOne: false
             referencedRelation: "study_files"

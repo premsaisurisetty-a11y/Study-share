@@ -11,7 +11,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { Navbar } from '@/components/layout/Navbar';
 import { ReportsTab } from '@/components/admin/ReportsTab';
-import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star } from 'lucide-react';
+import { FeedbackTab } from '@/components/admin/FeedbackTab';
+import { SendWarningDialog } from '@/components/admin/SendWarningDialog';
+import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star, MessageSquare, Send } from 'lucide-react';
 
 const ADMIN_CODE = '2@Kluklh';
 
@@ -52,7 +54,7 @@ export default function Admin() {
   const [files, setFiles] = useState<FileWithProfile[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [ratings, setRatings] = useState<FileRating[]>([]);
-  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings'>('reports');
+  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings' | 'feedback'>('reports');
   const [reportCount, setReportCount] = useState(0);
   
   // Edit dialog state
@@ -63,6 +65,10 @@ export default function Admin() {
   // Delete confirmation
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingItem, setDeletingItem] = useState<{ type: 'file' | 'rating'; id: string } | null>(null);
+
+  // Warning dialog
+  const [warningDialogOpen, setWarningDialogOpen] = useState(false);
+  const [warningTarget, setWarningTarget] = useState<{ userId: string; username: string } | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -341,7 +347,7 @@ export default function Admin() {
           <Button 
             variant={activeTab === 'reports' ? 'default' : 'outline'}
             onClick={() => setActiveTab('reports')}
-            className="relative"
+            className="relative glass-button"
           >
             <AlertTriangle className="h-4 w-4 mr-2" />
             Reports
@@ -354,6 +360,7 @@ export default function Admin() {
           <Button 
             variant={activeTab === 'files' ? 'default' : 'outline'}
             onClick={() => setActiveTab('files')}
+            className="glass-button"
           >
             <FileText className="h-4 w-4 mr-2" />
             Files
@@ -361,6 +368,7 @@ export default function Admin() {
           <Button 
             variant={activeTab === 'users' ? 'default' : 'outline'}
             onClick={() => setActiveTab('users')}
+            className="glass-button"
           >
             <Users className="h-4 w-4 mr-2" />
             Users
@@ -368,9 +376,18 @@ export default function Admin() {
           <Button 
             variant={activeTab === 'ratings' ? 'default' : 'outline'}
             onClick={() => setActiveTab('ratings')}
+            className="glass-button"
           >
             <Star className="h-4 w-4 mr-2" />
             Ratings
+          </Button>
+          <Button 
+            variant={activeTab === 'feedback' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('feedback')}
+            className="glass-button"
+          >
+            <MessageSquare className="h-4 w-4 mr-2" />
+            Feedback
           </Button>
         </div>
 
@@ -422,10 +439,10 @@ export default function Admin() {
 
         {/* Users Tab */}
         {activeTab === 'users' && (
-          <Card>
+          <Card className="glass-card">
             <CardHeader>
               <CardTitle>All Users</CardTitle>
-              <CardDescription>Manage user accounts</CardDescription>
+              <CardDescription>Manage user accounts and send warnings</CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
@@ -439,7 +456,7 @@ export default function Admin() {
                 </TableHeader>
                 <TableBody>
                   {users.map((profile) => (
-                    <TableRow key={profile.id}>
+                    <TableRow key={profile.id} className="hover:bg-muted/50 transition-colors">
                       <TableCell className="font-medium">{profile.username}</TableCell>
                       <TableCell>
                         {profile.is_banned ? (
@@ -454,14 +471,28 @@ export default function Admin() {
                       </TableCell>
                       <TableCell>{new Date(profile.created_at).toLocaleDateString()}</TableCell>
                       <TableCell>
-                        <Button
-                          size="sm"
-                          variant={profile.is_banned ? 'outline' : 'destructive'}
-                          onClick={() => handleToggleBan(profile)}
-                        >
-                          <Ban className="h-4 w-4 mr-1" />
-                          {profile.is_banned ? 'Unban' : 'Ban'}
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setWarningTarget({ userId: profile.user_id, username: profile.username });
+                              setWarningDialogOpen(true);
+                            }}
+                            className="glass-button"
+                          >
+                            <Send className="h-4 w-4 mr-1" />
+                            Warn
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant={profile.is_banned ? 'outline' : 'destructive'}
+                            onClick={() => handleToggleBan(profile)}
+                          >
+                            <Ban className="h-4 w-4 mr-1" />
+                            {profile.is_banned ? 'Unban' : 'Ban'}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -470,6 +501,9 @@ export default function Admin() {
             </CardContent>
           </Card>
         )}
+
+        {/* Feedback Tab */}
+        {activeTab === 'feedback' && <FeedbackTab />}
 
         {/* Ratings Tab */}
         {activeTab === 'ratings' && (
@@ -555,7 +589,7 @@ export default function Admin() {
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-          <DialogContent>
+          <DialogContent className="glass-card">
             <DialogHeader>
               <DialogTitle>Confirm Delete</DialogTitle>
               <DialogDescription>
@@ -563,11 +597,21 @@ export default function Admin() {
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} className="glass-button">Cancel</Button>
               <Button variant="destructive" onClick={confirmDelete}>Delete</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Send Warning Dialog */}
+        {warningTarget && (
+          <SendWarningDialog
+            open={warningDialogOpen}
+            onOpenChange={setWarningDialogOpen}
+            targetUserId={warningTarget.userId}
+            targetUsername={warningTarget.username}
+          />
+        )}
       </div>
     </div>
   );
