@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { Navbar } from '@/components/layout/Navbar';
 import { StarRating } from '@/components/files/StarRating';
 import { BookmarkButton } from '@/components/files/BookmarkButton';
+import { FeedbackDialog } from '@/components/feedback/FeedbackDialog';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -30,6 +31,7 @@ export default function FileDetails() {
 
   const [reportReason, setReportReason] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const { data: file, isLoading, error } = useQuery({
     queryKey: ['file', id, shareToken],
@@ -158,6 +160,11 @@ export default function FileDetails() {
       if (data?.signedUrl) {
         window.open(data.signedUrl, '_blank');
         queryClient.invalidateQueries({ queryKey: ['file', id] });
+        
+        // Show feedback dialog after successful download
+        setTimeout(() => {
+          setFeedbackOpen(true);
+        }, 1500);
       }
     } catch (error) {
       toast({
@@ -355,6 +362,16 @@ export default function FileDetails() {
             )}
           </div>
         </div>
+
+        {/* Feedback Dialog */}
+        {file && (
+          <FeedbackDialog
+            open={feedbackOpen}
+            onOpenChange={setFeedbackOpen}
+            fileId={file.id}
+            fileName={file.file_name}
+          />
+        )}
       </div>
     </div>
   );
