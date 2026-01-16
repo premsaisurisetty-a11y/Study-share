@@ -12,8 +12,9 @@ import { toast } from '@/hooks/use-toast';
 import { Navbar } from '@/components/layout/Navbar';
 import { ReportsTab } from '@/components/admin/ReportsTab';
 import { FeedbackTab } from '@/components/admin/FeedbackTab';
+import { CommentsTab } from '@/components/admin/CommentsTab';
 import { SendWarningDialog } from '@/components/admin/SendWarningDialog';
-import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star, MessageSquare, Send } from 'lucide-react';
+import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star, MessageSquare, Send, MessageCircle } from 'lucide-react';
 
 const ADMIN_CODE = '2@Kluklh';
 
@@ -54,7 +55,7 @@ export default function Admin() {
   const [files, setFiles] = useState<FileWithProfile[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [ratings, setRatings] = useState<FileRating[]>([]);
-  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings' | 'feedback'>('reports');
+  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings' | 'feedback' | 'comments'>('reports');
   const [reportCount, setReportCount] = useState(0);
   
   // Edit dialog state
@@ -389,6 +390,14 @@ export default function Admin() {
             <MessageSquare className="h-4 w-4 mr-2" />
             Feedback
           </Button>
+          <Button 
+            variant={activeTab === 'comments' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('comments')}
+            className="glass-button"
+          >
+            <MessageCircle className="h-4 w-4 mr-2" />
+            Comments
+          </Button>
         </div>
 
         {/* Reports Tab */}
@@ -542,6 +551,9 @@ export default function Admin() {
             </CardContent>
           </Card>
         )}
+
+        {/* Comments Tab */}
+        {activeTab === 'comments' && <CommentsTab />}
 
         {/* Edit Dialog */}
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
