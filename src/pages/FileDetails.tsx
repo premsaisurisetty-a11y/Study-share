@@ -4,6 +4,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { StarRating } from '@/components/files/StarRating';
 import { BookmarkButton } from '@/components/files/BookmarkButton';
 import { FeedbackDialog } from '@/components/feedback/FeedbackDialog';
+import { FileComments } from '@/components/files/FileComments';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -289,6 +290,9 @@ export default function FileDetails() {
                 </CardContent>
               </Card>
             )}
+
+            {/* Comments Section */}
+            <FileComments fileId={file.id} fileOwnerId={file.user_id} />
           </div>
 
           {/* Sidebar */}

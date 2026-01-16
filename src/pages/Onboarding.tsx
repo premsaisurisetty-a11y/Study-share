@@ -13,9 +13,16 @@ import { validateUsername } from '@/lib/profanity-filter';
 
 const BRANCHES = [
   'KLH - Bachupally',
-  'KLH - AZIZ NAGAR',
-  'KLU - VIJAYAWADA'
+  'KLH - Aziz Nagar',
+  'KLU - Guntur (AP)'
 ];
+
+// Admission number validation: 25xxx3xxxx, 25xxx4xxxx, 25xxx9xxxx, 25xxx8xxxx
+const validateAdmissionNumber = (value: string): boolean => {
+  if (!value) return true; // Optional field
+  const regex = /^25\d{3}[3489]\d{4}$/;
+  return regex.test(value);
+};
 
 const YEARS = [
   '1st Year',
@@ -67,10 +74,20 @@ export default function Onboarding() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!name || !branch || !yearOfStudy) {
+    if (!name || !admissionNumber || !branch || !yearOfStudy) {
       toast({
         title: 'Missing fields',
         description: 'Please fill in all required fields',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    // Validate admission number format
+    if (!validateAdmissionNumber(admissionNumber)) {
+      toast({
+        title: 'Incorrect admission number',
+        description: 'Admission number must be in format like 2520030508 (25xxx3xxxx, 25xxx4xxxx, 25xxx8xxxx, or 25xxx9xxxx)',
         variant: 'destructive'
       });
       return;
@@ -160,16 +177,19 @@ export default function Onboarding() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="admissionNumber">Admission Number (Optional)</Label>
+              <Label htmlFor="admissionNumber">Admission Number *</Label>
               <Input
                 id="admissionNumber"
                 type="text"
-                placeholder="e.g., 2200030123"
+                placeholder="e.g., 2520030508"
                 value={admissionNumber}
                 onChange={(e) => setAdmissionNumber(e.target.value)}
                 disabled={submitting}
-                maxLength={20}
+                maxLength={10}
               />
+              <p className="text-xs text-muted-foreground">
+                Format: 25xxx3xxxx, 25xxx4xxxx, 25xxx8xxxx, or 25xxx9xxxx
+              </p>
             </div>
             
             <div className="space-y-2">
