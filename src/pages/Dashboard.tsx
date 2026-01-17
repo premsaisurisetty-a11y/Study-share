@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { FileCard } from '@/components/files/FileCard';
+import { PlatformUpdates } from '@/components/updates/PlatformUpdates';
 import { 
   Upload, Download, Star, FileText, Trash2, Copy, 
   ExternalLink, Loader2, Plus, Eye, Lock, Globe, Shield,
@@ -178,6 +179,11 @@ export default function Dashboard() {
               </Link>
             </Button>
           </div>
+        </div>
+
+        {/* Platform Updates */}
+        <div className="mb-8">
+          <PlatformUpdates />
         </div>
 
         {/* Stats Cards */}
