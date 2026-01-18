@@ -43,14 +43,21 @@ export function HeroUpdatesBanner() {
   return (
     <div className="w-full max-w-2xl mx-auto mb-8 overflow-hidden rounded-lg bg-primary/10 border border-primary/20">
       <div className="flex items-center">
-        <div className="flex-shrink-0 bg-primary/20 px-3 py-2">
+        <div className="flex-shrink-0 bg-primary/20 px-3 py-2 z-10">
           <Bell className="h-4 w-4 text-primary" />
         </div>
-        <div className="flex-1 overflow-hidden py-2 px-4">
-          <div className="animate-scroll whitespace-nowrap">
-            <span className="inline-block text-sm text-foreground/80">
-              {scrollingText}   •   {scrollingText}
-            </span>
+        <div className="flex-1 overflow-hidden py-2 px-4 relative">
+          <div className="marquee-container">
+            <div className="marquee-content">
+              <span className="text-sm text-foreground/80 whitespace-nowrap">
+                {scrollingText}
+              </span>
+            </div>
+            <div className="marquee-content" aria-hidden="true">
+              <span className="text-sm text-foreground/80 whitespace-nowrap">
+                {scrollingText}
+              </span>
+            </div>
           </div>
         </div>
       </div>
