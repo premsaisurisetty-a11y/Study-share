@@ -58,7 +58,12 @@ export default function Auth() {
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
-    const { error } = await signInWithGoogle();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: 'https://usestudyshare.vercel.app',
+      },
+    });
     if (error) {
       toast({
         title: 'Sign in failed',
