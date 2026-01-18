@@ -87,7 +87,7 @@ export default function Onboarding() {
     if (!validateAdmissionNumber(admissionNumber)) {
       toast({
         title: 'Incorrect admission number',
-        description: 'Admission number must be in format like 2520030508 (25xxx3xxxx, 25xxx4xxxx, 25xxx8xxxx, or 25xxx9xxxx)',
+        description: 'Admission number must be in format',
         variant: 'destructive'
       });
       return;
