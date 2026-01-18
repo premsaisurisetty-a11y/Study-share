@@ -161,6 +161,17 @@ export function Navbar() {
                   </Link>
                 </>
               )}
+              <div className="flex items-center gap-2">
+                {user && <NotificationButton />}
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={() => setIsDark(!isDark)}
+                  className="h-9 w-9"
+                >
+                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </Button>
+              </div>
               {user ? (
                 <Button variant="outline" size="sm" onClick={handleSignOut}>
                   Sign Out
