@@ -37,8 +37,8 @@ export function HeroUpdatesBanner() {
     return null;
   }
 
-  // Create scrolling text by joining all updates
-  const scrollingText = updates.map(u => `📢 ${u.title}: ${u.content}`).join('   •   ');
+  // Create scrolling text by joining all updates with clean formatting
+  const scrollingText = updates.map(u => `📢 ${u.title}`).join('   •   ');
 
   return (
     <div className="w-full max-w-2xl mx-auto mb-8 overflow-hidden rounded-lg bg-primary/10 border border-primary/20">
