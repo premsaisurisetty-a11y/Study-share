@@ -1,5 +1,14 @@
-// src/hooks/useAuth.tsx
+// Updated redirect URLs
+const redirectUrl = 'https://usestudyshare.vercel.app';
 
-const redirectURL = 'https://usestudyshare.vercel.app/';
+const useAuth = () => {
+    // Assume we have a function that handles authentication
+    const authenticate = () => {
+        // On successful authentication, redirect to the URL
+        window.location.href = redirectUrl;
+    };
 
-// The rest of your useAuth logic, making sure to replace any instances of window.location.origin
+    return { authenticate };
+};
+
+export default useAuth;
