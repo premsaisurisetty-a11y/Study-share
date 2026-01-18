@@ -38,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUp = async (email: string, password: string, username: string) => {
+    // For email signups, we still want to be explicit about the redirect
     const redirectUrl = `${window.location.origin}/`;
     
     const { error } = await supabase.auth.signUp({
@@ -62,14 +63,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signInWithGoogle = async () => {
-    // FIXED: Redirects to the site root (origin).
-    // This allows your main App router to handle the logic 
-    // (e.g. sending new users to onboarding and old users to dashboard).
+    // FIXED: Removed manual 'options'. 
+    // This forces Supabase to use the default 'Site URL' you set in the Lovable dashboard.
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: {
-        redirectTo: window.location.origin
-      }
     });
     return { error: error as Error | null };
   };
