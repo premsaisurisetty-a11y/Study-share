@@ -44,15 +44,15 @@ export default function Auth() {
           .select('onboarding_completed')
           .eq('user_id', user.id)
           .single();
-        
+
         if (profile && !profile.onboarding_completed) {
           navigate('/onboarding');
         } else {
-          navigate('/');
+          window.location.href = 'https://usestudyshare.vercel.app';
         }
       }
     };
-    
+
     checkOnboardingStatus();
   }, [user, navigate]);
 
@@ -117,7 +117,7 @@ export default function Auth() {
             title: 'Welcome!',
             description: 'Your account has been created successfully.'
           });
-          navigate('/onboarding');
+          window.location.href = 'https://usestudyshare.vercel.app/onboarding';
         }
       } else {
         const validation = signInSchema.safeParse({ email, password });
@@ -163,18 +163,18 @@ export default function Auth() {
           </Link>
           <CardTitle>{isSignUp ? 'Create an account' : 'Welcome back'}</CardTitle>
           <CardDescription>
-            {isSignUp 
-              ? 'Join the community and start sharing notes' 
+            {isSignUp
+              ? 'Join the community and start sharing notes'
               : 'Sign in to access your study materials'}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             {/* Google Sign In */}
-            <Button 
-              type="button" 
-              variant="outline" 
-              className="w-full" 
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
               onClick={handleGoogleSignIn}
               disabled={loading}
             >
@@ -198,7 +198,7 @@ export default function Auth() {
               </svg>
               Continue with Google
             </Button>
-            
+
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-border" />
