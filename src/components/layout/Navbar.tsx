@@ -27,36 +27,15 @@ export function Navbar() {
   return (
     <>
       {/* Top Credit Bar */}
-      <div className="bg-primary text-primary-foreground text-center text-sm py-1.5 flex items-center justify-center gap-1 flex-wrap">
-        <span>Made by</span>
+      <div className="bg-primary text-primary-foreground text-center text-sm py-1.5">
+        Made by Jithin Reddy
         <a 
           href="https://www.linkedin.com/in/jithinreddygurrala/" 
           target="_blank" 
           rel="noopener noreferrer"
-          className="inline-flex items-center hover:opacity-80 transition-opacity underline underline-offset-2"
+          className="inline-flex items-center ml-2 hover:opacity-80 transition-opacity"
         >
-          Jithin Reddy
-          <Linkedin className="h-3.5 w-3.5 ml-1" />
-        </a>
-        <span>,</span>
-        <a 
-          href="https://www.linkedin.com/in/jayavarapu-sri-charan-43273137b/" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="inline-flex items-center hover:opacity-80 transition-opacity underline underline-offset-2"
-        >
-          Sri Charan
-          <Linkedin className="h-3.5 w-3.5 ml-1" />
-        </a>
-        <span>&</span>
-        <a 
-          href="https://www.linkedin.com/in/surisetti-prem-sai-872003382/" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="inline-flex items-center hover:opacity-80 transition-opacity underline underline-offset-2"
-        >
-          Prem
-          <Linkedin className="h-3.5 w-3.5 ml-1" />
+          <Linkedin className="h-4 w-4" />
         </a>
       </div>
       <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -161,17 +140,6 @@ export function Navbar() {
                   </Link>
                 </>
               )}
-              <div className="flex items-center gap-2">
-                {user && <NotificationButton />}
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => setIsDark(!isDark)}
-                  className="h-9 w-9"
-                >
-                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                </Button>
-              </div>
               {user ? (
                 <Button variant="outline" size="sm" onClick={handleSignOut}>
                   Sign Out
