@@ -14,11 +14,9 @@ import { ReportsTab } from '@/components/admin/ReportsTab';
 import { FeedbackTab } from '@/components/admin/FeedbackTab';
 import { CommentsTab } from '@/components/admin/CommentsTab';
 import { SendWarningDialog } from '@/components/admin/SendWarningDialog';
-import { UpdatesTab } from '@/components/admin/UpdatesTab';
-import { AdminSessionsTab } from '@/components/admin/AdminSessionsTab';
-import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star, MessageSquare, Send, MessageCircle, Bell, Key } from 'lucide-react';
+import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star, MessageSquare, Send, MessageCircle } from 'lucide-react';
 
-const DEFAULT_ADMIN_CODE = '2@Kluklh';
+const ADMIN_CODE = '2@Kluklh';
 
 interface FileWithProfile {
   id: string;
@@ -57,8 +55,7 @@ export default function Admin() {
   const [files, setFiles] = useState<FileWithProfile[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [ratings, setRatings] = useState<FileRating[]>([]);
-  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings' | 'feedback' | 'comments' | 'updates' | 'admins'>('reports');
-  const [adminCode, setAdminCode] = useState(DEFAULT_ADMIN_CODE);
+  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings' | 'feedback' | 'comments'>('reports');
   const [reportCount, setReportCount] = useState(0);
   
   // Edit dialog state
@@ -117,7 +114,7 @@ export default function Admin() {
   };
 
   const handleCodeSubmit = async () => {
-    if (codeInput === adminCode && user) {
+    if (codeInput === ADMIN_CODE && user) {
       const { error } = await supabase.from('admin_sessions').insert({
         user_id: user.id
       });
@@ -401,22 +398,6 @@ export default function Admin() {
             <MessageCircle className="h-4 w-4 mr-2" />
             Comments
           </Button>
-          <Button 
-            variant={activeTab === 'updates' ? 'default' : 'outline'}
-            onClick={() => setActiveTab('updates')}
-            className="glass-button"
-          >
-            <Bell className="h-4 w-4 mr-2" />
-            Updates
-          </Button>
-          <Button 
-            variant={activeTab === 'admins' ? 'default' : 'outline'}
-            onClick={() => setActiveTab('admins')}
-            className="glass-button"
-          >
-            <Key className="h-4 w-4 mr-2" />
-            Admins
-          </Button>
         </div>
 
         {/* Reports Tab */}
@@ -573,17 +554,6 @@ export default function Admin() {
 
         {/* Comments Tab */}
         {activeTab === 'comments' && <CommentsTab />}
-
-        {/* Updates Tab */}
-        {activeTab === 'updates' && <UpdatesTab />}
-
-        {/* Admin Sessions Tab */}
-        {activeTab === 'admins' && (
-          <AdminSessionsTab 
-            currentAdminCode={adminCode} 
-            onAdminCodeChange={setAdminCode} 
-          />
-        )}
 
         {/* Edit Dialog */}
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
