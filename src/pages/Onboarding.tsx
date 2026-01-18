@@ -188,7 +188,7 @@ export default function Onboarding() {
                 maxLength={10}
               />
               <p className="text-xs text-muted-foreground">
-                Format: 25xxx3xxxx, 25xxx4xxxx, 25xxx8xxxx, or 25xxx9xxxx
+                Only Valid admission numbers
               </p>
             </div>
             
