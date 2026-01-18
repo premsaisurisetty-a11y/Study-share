@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Navbar } from '@/components/layout/Navbar';
 import { SearchBar } from '@/components/files/SearchBar';
 import { FileCard } from '@/components/files/FileCard';
+import { HeroUpdatesBanner } from '@/components/updates/HeroUpdatesBanner';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
@@ -66,10 +67,12 @@ export default function Index() {
               Share Knowledge,
               <span className="text-primary block">Ace Together</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            <p className="text-lg md:text-xl text-muted-foreground mb-6 max-w-2xl mx-auto">
               A community-driven platform where students help each other by sharing quality study notes, 
               PDFs, and materials from the best teachers.
             </p>
+            
+            <HeroUpdatesBanner />
             
             <SearchBar 
               onSearch={handleSearch} 
@@ -188,15 +191,36 @@ export default function Index() {
       <footer className="py-8 border-t border-border">
         <div className="container mx-auto px-4 text-center text-muted-foreground">
           <p className="mb-2">© 2026 StudyShare. Built with ❤️ for students.</p>
-          <p className="flex items-center justify-center gap-2">
-            Made by Jithin Reddy
+          <p className="flex items-center justify-center gap-2 flex-wrap">
+            <span>Made by</span>
             <a 
               href="https://www.linkedin.com/in/jithinreddygurrala/" 
               target="_blank" 
               rel="noopener noreferrer"
               className="inline-flex items-center text-primary hover:text-primary/80 transition-colors"
             >
-              <Linkedin className="h-5 w-5" />
+              Jithin Reddy
+              <Linkedin className="h-4 w-4 ml-1" />
+            </a>
+            <span>,</span>
+            <a 
+              href="https://www.linkedin.com/in/jayavarapu-sri-charan-43273137b/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center text-primary hover:text-primary/80 transition-colors"
+            >
+              Sri Charan
+              <Linkedin className="h-4 w-4 ml-1" />
+            </a>
+            <span>&</span>
+            <a 
+              href="https://www.linkedin.com/in/surisetti-prem-sai-872003382/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center text-primary hover:text-primary/80 transition-colors"
+            >
+              Prem
+              <Linkedin className="h-4 w-4 ml-1" />
             </a>
           </p>
         </div>
