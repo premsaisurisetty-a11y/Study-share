@@ -173,13 +173,22 @@ All colors MUST be HSL.
     50% { transform: translateY(-10px); }
   }
 
-  /* Scrolling text animation */
-  .animate-scroll {
-    animation: scroll 20s linear infinite;
+  /* Marquee scrolling animation */
+  .marquee-container {
+    display: flex;
+    width: 100%;
+    overflow: hidden;
   }
 
-  @keyframes scroll {
+  .marquee-content {
+    display: flex;
+    flex-shrink: 0;
+    animation: marquee 25s linear infinite;
+    padding-right: 3rem;
+  }
+
+  @keyframes marquee {
     0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    100% { transform: translateX(-100%); }
   }
 }
