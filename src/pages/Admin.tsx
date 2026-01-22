@@ -14,7 +14,8 @@ import { ReportsTab } from '@/components/admin/ReportsTab';
 import { FeedbackTab } from '@/components/admin/FeedbackTab';
 import { CommentsTab } from '@/components/admin/CommentsTab';
 import { SendWarningDialog } from '@/components/admin/SendWarningDialog';
-import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star, MessageSquare, Send, MessageCircle } from 'lucide-react';
+import { AnnouncementsTab } from '@/components/admin/AnnouncementsTab';
+import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star, MessageSquare, Send, MessageCircle, Megaphone } from 'lucide-react';
 
 const ADMIN_CODE = '2@Kluklh';
 
@@ -55,7 +56,7 @@ export default function Admin() {
   const [files, setFiles] = useState<FileWithProfile[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [ratings, setRatings] = useState<FileRating[]>([]);
-  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings' | 'feedback' | 'comments'>('reports');
+  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings' | 'feedback' | 'comments' | 'announcements'>('reports');
   const [reportCount, setReportCount] = useState(0);
   
   // Edit dialog state
@@ -398,6 +399,14 @@ export default function Admin() {
             <MessageCircle className="h-4 w-4 mr-2" />
             Comments
           </Button>
+          <Button 
+            variant={activeTab === 'announcements' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('announcements')}
+            className="glass-button"
+          >
+            <Megaphone className="h-4 w-4 mr-2" />
+            Announcements
+          </Button>
         </div>
 
         {/* Reports Tab */}
@@ -554,6 +563,9 @@ export default function Admin() {
 
         {/* Comments Tab */}
         {activeTab === 'comments' && <CommentsTab />}
+
+        {/* Announcements Tab */}
+        {activeTab === 'announcements' && <AnnouncementsTab />}
 
         {/* Edit Dialog */}
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>

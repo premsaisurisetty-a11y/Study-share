@@ -153,13 +153,22 @@ export default function FileDetails() {
       // Increment download count
       await supabase.rpc('increment_download_count', { file_id: file.id });
 
-      // Get download URL
+      // Get download URL with download disposition
       const { data } = await supabase.storage
         .from('study-files')
-        .createSignedUrl(file.file_path, 60);
+        .createSignedUrl(file.file_path, 60, {
+          download: file.original_file_name || file.file_name
+        });
 
       if (data?.signedUrl) {
-        window.open(data.signedUrl, '_blank');
+        // Create a hidden anchor to trigger actual download
+        const link = document.createElement('a');
+        link.href = data.signedUrl;
+        link.download = file.original_file_name || file.file_name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
         queryClient.invalidateQueries({ queryKey: ['file', id] });
         
         // Show feedback dialog after successful download

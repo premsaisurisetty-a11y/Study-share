@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Upload as UploadIcon, Loader2, FileText, Lock, Globe } from 'lucide-react';
 import { validateFileName } from '@/lib/profanity-filter';
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_TYPES = [
   'application/pdf',
   'application/msword',
@@ -80,7 +80,7 @@ export default function Upload() {
     if (selectedFile.size > MAX_FILE_SIZE) {
       toast({
         title: 'File too large',
-        description: 'Maximum file size is 5MB',
+        description: 'Maximum file size is 10MB',
         variant: 'destructive'
       });
       return;
@@ -213,7 +213,7 @@ export default function Upload() {
               Upload Study Material
             </CardTitle>
             <CardDescription>
-              Share your notes with the community. Maximum file size is 5MB.
+              Share your notes with the community. Maximum file size is 10MB.
               {userProfile?.branch && (
                 <span className="block mt-1 text-primary">
                   Auto-tagged: {userProfile.branch} • {userProfile.year_of_study}
@@ -252,7 +252,7 @@ export default function Upload() {
                           Click to upload or drag and drop
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">
-                          PDF, DOC, DOCX, PPT, PPTX (max 5MB)
+                          PDF, DOC, DOCX, PPT, PPTX (max 10MB)
                         </p>
                       </div>
                     )}
