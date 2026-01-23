@@ -4,12 +4,13 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Check, X, FileText, Loader2, Clock } from 'lucide-react';
+import { Check, X, FileText, Loader2, Clock, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 
 interface PendingFile {
   id: string;
   file_name: string;
+  file_path: string;
   subject: string;
   topic: string;
   semester: string;
@@ -27,11 +28,12 @@ export function ApprovalsTab() {
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [viewingId, setViewingId] = useState<string | null>(null);
 
   const fetchPendingFiles = async () => {
     const { data: filesData, error } = await supabase
       .from('study_files')
-      .select('id, file_name, subject, topic, semester, file_type, file_size, created_at, user_id, description, branch')
+      .select('id, file_name, file_path, subject, topic, semester, file_type, file_size, created_at, user_id, description, branch')
       .eq('approval_status', 'pending')
       .order('created_at', { ascending: false });
 
@@ -60,28 +62,73 @@ export function ApprovalsTab() {
     fetchPendingFiles();
   }, []);
 
-  const handleApproval = async (fileId: string, approve: boolean) => {
-    setProcessingId(fileId);
-    
-    const { error } = await supabase
-      .from('study_files')
-      .update({ approval_status: approve ? 'approved' : 'rejected' })
-      .eq('id', fileId);
+  const handleViewFile = async (file: PendingFile) => {
+    setViewingId(file.id);
+    try {
+      const { data, error } = await supabase.storage
+        .from('study-files')
+        .createSignedUrl(file.file_path, 3600); // 1 hour expiry
 
-    if (error) {
+      if (error) throw error;
+
+      window.open(data.signedUrl, '_blank');
+    } catch (error: any) {
       toast({
         title: 'Error',
-        description: `Failed to ${approve ? 'approve' : 'reject'} file`,
+        description: 'Failed to open file for preview',
         variant: 'destructive'
       });
+    } finally {
+      setViewingId(null);
+    }
+  };
+
+  const handleApproval = async (fileId: string, approve: boolean, filePath?: string) => {
+    setProcessingId(fileId);
+    
+    if (approve) {
+      const { error } = await supabase
+        .from('study_files')
+        .update({ approval_status: 'approved' })
+        .eq('id', fileId);
+
+      if (error) {
+        toast({
+          title: 'Error',
+          description: 'Failed to approve file',
+          variant: 'destructive'
+        });
+      } else {
+        toast({
+          title: 'File Approved',
+          description: 'The file is now visible to all users'
+        });
+        fetchPendingFiles();
+      }
     } else {
-      toast({
-        title: approve ? 'File Approved' : 'File Rejected',
-        description: approve 
-          ? 'The file is now visible to all users' 
-          : 'The file has been rejected and will not be visible'
-      });
-      fetchPendingFiles();
+      // For rejection: delete from storage AND database
+      if (filePath) {
+        await supabase.storage.from('study-files').remove([filePath]);
+      }
+      
+      const { error } = await supabase
+        .from('study_files')
+        .delete()
+        .eq('id', fileId);
+
+      if (error) {
+        toast({
+          title: 'Error',
+          description: 'Failed to reject file',
+          variant: 'destructive'
+        });
+      } else {
+        toast({
+          title: 'File Rejected',
+          description: 'The file has been removed from the system'
+        });
+        fetchPendingFiles();
+      }
     }
     
     setProcessingId(null);
@@ -89,10 +136,6 @@ export function ApprovalsTab() {
 
   const formatFileSize = (bytes: number) => {
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-  };
-
-  const getFileTypeIcon = (type: string) => {
-    return <FileText className="h-5 w-5" />;
   };
 
   if (loading) {
@@ -127,14 +170,14 @@ export function ApprovalsTab() {
           <CardHeader className="pb-3">
             <div className="flex items-start justify-between">
               <div className="flex items-start gap-3">
-                {getFileTypeIcon(file.file_type)}
+                <FileText className="h-5 w-5" />
                 <div>
                   <CardTitle className="text-lg">{file.file_name}</CardTitle>
-          <CardDescription>
-            Uploaded by {file.username || 'Unknown'} • {format(new Date(file.created_at), 'MMM d, yyyy h:mm a')}
-          </CardDescription>
-        </div>
-      </div>
+                  <CardDescription>
+                    Uploaded by {file.username || 'Unknown'} • {format(new Date(file.created_at), 'MMM d, yyyy h:mm a')}
+                  </CardDescription>
+                </div>
+              </div>
               <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
                 Pending
               </Badge>
@@ -168,6 +211,18 @@ export function ApprovalsTab() {
 
             <div className="flex gap-2">
               <Button
+                variant="outline"
+                onClick={() => handleViewFile(file)}
+                disabled={viewingId === file.id}
+              >
+                {viewingId === file.id ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                ) : (
+                  <Eye className="h-4 w-4 mr-2" />
+                )}
+                View File
+              </Button>
+              <Button
                 onClick={() => handleApproval(file.id, true)}
                 disabled={processingId === file.id}
                 className="flex-1"
@@ -181,7 +236,7 @@ export function ApprovalsTab() {
               </Button>
               <Button
                 variant="destructive"
-                onClick={() => handleApproval(file.id, false)}
+                onClick={() => handleApproval(file.id, false, file.file_path)}
                 disabled={processingId === file.id}
                 className="flex-1"
               >
