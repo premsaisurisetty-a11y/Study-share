@@ -15,8 +15,7 @@ import { FeedbackTab } from '@/components/admin/FeedbackTab';
 import { CommentsTab } from '@/components/admin/CommentsTab';
 import { SendWarningDialog } from '@/components/admin/SendWarningDialog';
 import { AnnouncementsTab } from '@/components/admin/AnnouncementsTab';
-import { ApprovalsTab } from '@/components/admin/ApprovalsTab';
-import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star, MessageSquare, Send, MessageCircle, Megaphone, ClipboardCheck } from 'lucide-react';
+import { Shield, Trash2, Edit, Ban, Check, X, LogOut, AlertTriangle, FileText, Users, Star, MessageSquare, Send, MessageCircle, Megaphone } from 'lucide-react';
 
 const ADMIN_CODE = '2@Kluklh';
 
@@ -57,7 +56,7 @@ export default function Admin() {
   const [files, setFiles] = useState<FileWithProfile[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [ratings, setRatings] = useState<FileRating[]>([]);
-  const [activeTab, setActiveTab] = useState<'approvals' | 'reports' | 'files' | 'users' | 'ratings' | 'feedback' | 'comments' | 'announcements'>('approvals');
+  const [activeTab, setActiveTab] = useState<'reports' | 'files' | 'users' | 'ratings' | 'feedback' | 'comments' | 'announcements'>('reports');
   const [reportCount, setReportCount] = useState(0);
   
   // Edit dialog state
@@ -348,14 +347,6 @@ export default function Admin() {
         {/* Tabs */}
         <div className="flex gap-2 mb-6 flex-wrap">
           <Button 
-            variant={activeTab === 'approvals' ? 'default' : 'outline'}
-            onClick={() => setActiveTab('approvals')}
-            className="glass-button"
-          >
-            <ClipboardCheck className="h-4 w-4 mr-2" />
-            Approvals
-          </Button>
-          <Button 
             variant={activeTab === 'reports' ? 'default' : 'outline'}
             onClick={() => setActiveTab('reports')}
             className="relative glass-button"
@@ -417,9 +408,6 @@ export default function Admin() {
             Announcements
           </Button>
         </div>
-
-        {/* Approvals Tab */}
-        {activeTab === 'approvals' && <ApprovalsTab />}
 
         {/* Reports Tab */}
         {activeTab === 'reports' && <ReportsTab />}

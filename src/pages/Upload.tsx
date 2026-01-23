@@ -9,19 +9,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Upload as UploadIcon, Loader2, FileText, Lock, Globe, Shield } from 'lucide-react';
+import { Upload as UploadIcon, Loader2, FileText, Lock, Globe } from 'lucide-react';
 import { validateFileName } from '@/lib/profanity-filter';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_TYPES = [
@@ -31,8 +21,6 @@ const ALLOWED_TYPES = [
   'application/vnd.ms-powerpoint',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 ];
-
-const ADMIN_UPLOAD_PASSWORD = '586522';
 
 interface UserProfile {
   branch: string | null;
@@ -54,9 +42,6 @@ export default function Upload() {
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [uploading, setUploading] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [adminPassword, setAdminPassword] = useState('');
-  const [showApprovalDialog, setShowApprovalDialog] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -163,9 +148,6 @@ export default function Upload() {
 
     setUploading(true);
 
-    // Check if admin password is correct for instant approval
-    const shouldAutoApprove = isAdmin && adminPassword === ADMIN_UPLOAD_PASSWORD;
-
     try {
       const fileExt = file.name.split('.').pop();
       const fileId = crypto.randomUUID();
@@ -197,21 +179,17 @@ export default function Upload() {
           is_public: visibility === 'public',
           share_link: shareLink,
           branch: userProfile?.branch || null,
-          year_of_study: userProfile?.year_of_study || null,
-          approval_status: shouldAutoApprove ? 'approved' : 'pending'
+          year_of_study: userProfile?.year_of_study || null
         });
 
       if (dbError) throw dbError;
 
-      if (shouldAutoApprove) {
-        toast({
-          title: 'Upload successful!',
-          description: 'Your file has been uploaded and is now available.'
-        });
-        navigate('/dashboard');
-      } else {
-        setShowApprovalDialog(true);
-      }
+      toast({
+        title: 'Upload successful!',
+        description: 'Your file has been uploaded and is now available.'
+      });
+
+      navigate('/dashboard');
     } catch (error: any) {
       toast({
         title: 'Upload failed',
@@ -374,58 +352,16 @@ export default function Upload() {
                 </RadioGroup>
               </div>
 
-              {/* Admin Upload Option */}
-              <div className="space-y-3 p-4 border border-border rounded-lg bg-muted/30">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="isAdmin"
-                    checked={isAdmin}
-                    onCheckedChange={(checked) => {
-                      setIsAdmin(checked as boolean);
-                      if (!checked) setAdminPassword('');
-                    }}
-                  />
-                  <label
-                    htmlFor="isAdmin"
-                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex items-center gap-2"
-                  >
-                    <Shield className="h-4 w-4 text-primary" />
-                    Are you admin?
-                  </label>
-                </div>
-                
-                {isAdmin && (
-                  <div className="space-y-2 ml-6">
-                    <Label htmlFor="adminPassword">Admin Password</Label>
-                    <Input
-                      id="adminPassword"
-                      type="password"
-                      placeholder="Enter admin password to skip approval"
-                      value={adminPassword}
-                      onChange={(e) => setAdminPassword(e.target.value)}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Enter password to upload without approval review
-                    </p>
-                  </div>
-                )}
-              </div>
-
               <Button type="submit" className="w-full" size="lg" disabled={uploading}>
                 {uploading ? (
                   <>
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                     Uploading...
                   </>
-                ) : isAdmin && adminPassword ? (
-                  <>
-                    <UploadIcon className="mr-2 h-5 w-5" />
-                    Upload File
-                  </>
                 ) : (
                   <>
                     <UploadIcon className="mr-2 h-5 w-5" />
-                    Apply for Approval
+                    Upload File
                   </>
                 )}
               </Button>
@@ -433,24 +369,6 @@ export default function Upload() {
           </CardContent>
         </Card>
       </div>
-
-      {/* Approval Pending Dialog */}
-      <AlertDialog open={showApprovalDialog} onOpenChange={setShowApprovalDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Approval in Review</AlertDialogTitle>
-            <AlertDialogDescription className="space-y-2">
-              <p>Your file has been submitted for review.</p>
-              <p>If it is appropriate, it will be on StudyShare within 24 hours.</p>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction onClick={() => navigate('/dashboard')}>
-              Got it
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

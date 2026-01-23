@@ -343,7 +343,6 @@ export type Database = {
       }
       study_files: {
         Row: {
-          approval_status: string
           branch: string | null
           created_at: string
           description: string | null
@@ -364,7 +363,6 @@ export type Database = {
           year_of_study: string | null
         }
         Insert: {
-          approval_status?: string
           branch?: string | null
           created_at?: string
           description?: string | null
@@ -385,7 +383,6 @@ export type Database = {
           year_of_study?: string | null
         }
         Update: {
-          approval_status?: string
           branch?: string | null
           created_at?: string
           description?: string | null
