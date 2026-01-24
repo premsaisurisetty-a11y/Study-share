@@ -9,11 +9,14 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Upload as UploadIcon, Loader2, FileText, Lock, Globe } from 'lucide-react';
+import { Upload as UploadIcon, Loader2, FileText, Lock, Globe, Shield, Clock } from 'lucide-react';
 import { validateFileName } from '@/lib/profanity-filter';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const ADMIN_BYPASS_PASSWORD = '586522';
 const ALLOWED_TYPES = [
   'application/pdf',
   'application/msword',
@@ -42,6 +45,15 @@ export default function Upload() {
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [uploading, setUploading] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  
+  // Admin bypass state
+  const [isAdminUpload, setIsAdminUpload] = useState(false);
+  const [adminPasswordDialogOpen, setAdminPasswordDialogOpen] = useState(false);
+  const [adminPassword, setAdminPassword] = useState('');
+  const [adminVerified, setAdminVerified] = useState(false);
+  
+  // Approval popup state
+  const [approvalPopupOpen, setApprovalPopupOpen] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -83,6 +95,7 @@ export default function Upload() {
         description: 'Maximum file size is 10MB',
         variant: 'destructive'
       });
+      e.target.value = '';
       return;
     }
 
@@ -92,6 +105,7 @@ export default function Upload() {
         description: 'Only PDF, DOC, DOCX, PPT, and PPTX files are allowed',
         variant: 'destructive'
       });
+      e.target.value = '';
       return;
     }
 
@@ -99,6 +113,34 @@ export default function Upload() {
     if (!fileName) {
       setFileName(selectedFile.name.replace(/\.[^/.]+$/, ''));
     }
+  };
+
+  const handleAdminCheckboxChange = (checked: boolean) => {
+    if (checked) {
+      setAdminPasswordDialogOpen(true);
+    } else {
+      setIsAdminUpload(false);
+      setAdminVerified(false);
+    }
+  };
+
+  const handleAdminPasswordSubmit = () => {
+    if (adminPassword === ADMIN_BYPASS_PASSWORD) {
+      setAdminVerified(true);
+      setIsAdminUpload(true);
+      setAdminPasswordDialogOpen(false);
+      toast({
+        title: 'Admin bypass enabled',
+        description: 'Your upload will be published immediately'
+      });
+    } else {
+      toast({
+        title: 'Invalid password',
+        description: 'The admin password is incorrect',
+        variant: 'destructive'
+      });
+    }
+    setAdminPassword('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -160,6 +202,9 @@ export default function Upload() {
 
       if (uploadError) throw uploadError;
 
+      // Determine approval status based on admin bypass
+      const approvalStatus = adminVerified ? 'approved' : 'pending';
+
       // Create file record in database with auto-filled branch and year
       const shareLink = visibility === 'private' ? crypto.randomUUID() : null;
       
@@ -179,17 +224,22 @@ export default function Upload() {
           is_public: visibility === 'public',
           share_link: shareLink,
           branch: userProfile?.branch || null,
-          year_of_study: userProfile?.year_of_study || null
+          year_of_study: userProfile?.year_of_study || null,
+          approval_status: approvalStatus
         });
 
       if (dbError) throw dbError;
 
-      toast({
-        title: 'Upload successful!',
-        description: 'Your file has been uploaded and is now available.'
-      });
-
-      navigate('/dashboard');
+      if (adminVerified) {
+        toast({
+          title: 'Upload successful!',
+          description: 'Your file has been uploaded and is now available.'
+        });
+        navigate('/dashboard');
+      } else {
+        // Show approval pending popup
+        setApprovalPopupOpen(true);
+      }
     } catch (error: any) {
       toast({
         title: 'Upload failed',
@@ -352,16 +402,51 @@ export default function Upload() {
                 </RadioGroup>
               </div>
 
+              {/* Admin Bypass Option */}
+              <div className="border border-border rounded-lg p-4 space-y-3">
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="adminBypass" 
+                    checked={isAdminUpload && adminVerified}
+                    onCheckedChange={handleAdminCheckboxChange}
+                  />
+                  <label
+                    htmlFor="adminBypass"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex items-center gap-2"
+                  >
+                    <Shield className="h-4 w-4 text-primary" />
+                    Are you admin? (Skip approval)
+                  </label>
+                </div>
+                {adminVerified && (
+                  <p className="text-xs text-green-600 flex items-center gap-1">
+                    <Shield className="h-3 w-3" />
+                    Admin verified - upload will be published immediately
+                  </p>
+                )}
+                {!adminVerified && (
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    Regular uploads require admin approval before being published
+                  </p>
+                )}
+              </div>
+
               <Button type="submit" className="w-full" size="lg" disabled={uploading}>
                 {uploading ? (
                   <>
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                     Uploading...
                   </>
+                ) : adminVerified ? (
+                  <>
+                    <UploadIcon className="mr-2 h-5 w-5" />
+                    Upload File (No Approval Needed)
+                  </>
                 ) : (
                   <>
                     <UploadIcon className="mr-2 h-5 w-5" />
-                    Upload File
+                    Apply for Approval
                   </>
                 )}
               </Button>
@@ -369,6 +454,66 @@ export default function Upload() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Admin Password Dialog */}
+      <Dialog open={adminPasswordDialogOpen} onOpenChange={setAdminPasswordDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5 text-primary" />
+              Admin Verification
+            </DialogTitle>
+            <DialogDescription>
+              Enter the admin password to bypass the approval process
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Input
+              type="password"
+              placeholder="Enter admin password"
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleAdminPasswordSubmit()}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setAdminPasswordDialogOpen(false);
+              setAdminPassword('');
+            }}>
+              Cancel
+            </Button>
+            <Button onClick={handleAdminPasswordSubmit}>
+              Verify
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Approval Pending Popup */}
+      <Dialog open={approvalPopupOpen} onOpenChange={setApprovalPopupOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Clock className="h-5 w-5 text-primary" />
+              Approval In Review
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="text-muted-foreground">
+              Your file has been submitted for review. If it is appropriate, it will be available on StudyShare within 24 hours.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => {
+              setApprovalPopupOpen(false);
+              navigate('/dashboard');
+            }}>
+              Got it
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
