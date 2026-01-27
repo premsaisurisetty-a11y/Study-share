@@ -228,6 +228,7 @@ export type Database = {
       notifications: {
         Row: {
           created_at: string
+          display_type: string
           file_id: string | null
           id: string
           is_read: boolean
@@ -238,6 +239,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          display_type?: string
           file_id?: string | null
           id?: string
           is_read?: boolean
@@ -248,6 +250,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          display_type?: string
           file_id?: string | null
           id?: string
           is_read?: boolean
@@ -265,6 +268,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      platform_updates: {
+        Row: {
+          content: string
+          created_at: string
+          created_by: string
+          id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          created_by: string
+          id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -313,6 +343,7 @@ export type Database = {
       }
       study_files: {
         Row: {
+          approval_status: string
           branch: string | null
           created_at: string
           description: string | null
@@ -333,6 +364,7 @@ export type Database = {
           year_of_study: string | null
         }
         Insert: {
+          approval_status?: string
           branch?: string | null
           created_at?: string
           description?: string | null
@@ -353,6 +385,7 @@ export type Database = {
           year_of_study?: string | null
         }
         Update: {
+          approval_status?: string
           branch?: string | null
           created_at?: string
           description?: string | null

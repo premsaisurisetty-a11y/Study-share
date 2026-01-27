@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { WarningPopup } from "@/components/warnings/WarningPopup";
+import { AnnouncementPopup } from "@/components/announcements/AnnouncementPopup";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Browse from "./pages/Browse";
@@ -14,7 +15,6 @@ import FileDetails from "./pages/FileDetails";
 import Admin from "./pages/Admin";
 import Onboarding from "./pages/Onboarding";
 import NotFound from "./pages/NotFound";
-import StudyAssistant from "./components/ai/StudyAssistant";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +25,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <WarningPopup />
+        <AnnouncementPopup />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
@@ -37,7 +38,6 @@ const App = () => (
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-          <StudyAssistant />
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
